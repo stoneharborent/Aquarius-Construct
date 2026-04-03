@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Aquarius Construct</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #050508;
+    --surface: #0a0a10;
+    --text-hero: #f5f5f7;
+    --text-primary: #e8e8ec;
+    --text-secondary: rgba(232, 232, 240, 0.55);
+    --text-tertiary: rgba(232, 232, 240, 0.3);
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.1);
+    --accent: #a78bfa;
+    --accent-dim: rgba(167, 139, 250, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* === COSMIC BACKGROUND === */
+  .cosmos {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* Primary nebula layer — slow drift */
+  .cosmos::before {
+    content: '';
+    position: absolute;
+    inset: -60%;
+    width: 220%;
+    height: 220%;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 35%, rgba(90, 50, 180, 0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 78% 20%, rgba(40, 70, 190, 0.07) 0%, transparent 50%),
+      radial-gradient(ellipse 70% 50% at 55% 80%, rgba(130, 40, 160, 0.06) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 70% at 85% 65%, rgba(60, 30, 140, 0.05) 0%, transparent 45%);
+    animation: cosmicDrift 90s ease-in-out infinite alternate;
+  }
+
+  /* Secondary nebula layer — counter-drift for depth */
+  .cosmos::after {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    width: 180%;
+    height: 180%;
+    background:
+      radial-gradient(ellipse 45% 55% at 30% 60%, rgba(70, 100, 200, 0.045) 0%, transparent 50%),
+      radial-gradient(ellipse 55% 40% at 70% 40%, rgba(150, 60, 180, 0.035) 0%, transparent 45%),
+      radial-gradient(ellipse 35% 50% at 50% 20%, rgba(80, 50, 160, 0.04) 0%, transparent 40%);
+    animation: cosmicDrift2 110s ease-in-out infinite alternate;
+  }
+
+  @keyframes cosmicDrift {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { transform: translate(-2%, 1%) scale(1.03) rotate(0.5deg); }
+  }
+
+  @keyframes cosmicDrift2 {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { transform: translate(1.5%, -0.8%) scale(1.02) rotate(-0.3deg); }
+  }
+
+  /* Galaxy dust band — very subtle horizontal wisp */
+  .galaxy-dust {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(175deg,
+        transparent 0%,
+        transparent 35%,
+        rgba(100, 80, 180, 0.018) 40%,
+        rgba(120, 90, 200, 0.025) 45%,
+        rgba(80, 60, 160, 0.02) 50%,
+        rgba(100, 80, 180, 0.015) 55%,
+        transparent 60%,
+        transparent 100%
+      );
+    pointer-events: none;
+  }
+
+  .stars { position: absolute; inset: 0; }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+  }
+
+  /* Brighter accent stars */
+  .star-bright {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(180, 160, 255, 0.8) 0%, rgba(180, 160, 255, 0) 70%);
+  }
+
+  /* === TOP BAR — Apple nav feel === */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(20px, 4vw, 48px);
+    background: rgba(5, 5, 8, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border-subtle);
+    z-index: 100;
+  }
+
+  .os-badge {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+  }
+
+  .os-badge span {
+    color: rgba(167, 139, 250, 0.5);
+  }
+
+  .top-bar-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Right side of top bar kept intentionally empty for clean balance */
+
+  /* === PAGES === */
+  .page {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: 44px;
+  }
+
+  .page.active {
+    display: flex;
+  }
+
+  .page-enter { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === HOME — HERO SECTION === */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+    font-size: clamp(40px, 7vw, 72px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.12;
+    color: var(--text-hero);
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .hero-mantra {
+    font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.5;
+    margin-top: 32px;
+  }
+
+  /* === DIVIDER LINE === */
+  .section-divider {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+
+  /* === PROJECT GRID === */
+  .grid-section {
+    padding: 80px 24px 100px;
+    max-width: 1040px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .grid-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 44px 20px 36px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    border-radius: 4px;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: transparent;
+    transition: background 0.35s ease;
+    z-index: 0;
+  }
+
+  .project-card:hover::after {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .project-card:hover {
+    transform: scale(1.03);
+  }
+
+  .project-card:hover .project-icon {
+    transform: scale(1.08);
+    box-shadow: 0 8px 40px var(--icon-glow, rgba(100, 80, 200, 0.25));
+  }
+
+  .project-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    background: var(--icon-bg, linear-gradient(145deg, rgba(60, 50, 120, 0.5), rgba(30, 25, 60, 0.7)));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.4),
+      0 0 0 0.5px rgba(255, 255, 255, 0.04) inset;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    margin-bottom: 18px;
+  }
+
+  .project-icon svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .project-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: -0.01em;
+    position: relative;
+    z-index: 1;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+  }
+
+  .project-genre {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Card accent colors */
+  .card-iron-frontier {
+    --icon-bg: linear-gradient(145deg, rgba(180, 120, 40, 0.4), rgba(90, 55, 15, 0.6));
+    --icon-glow: rgba(200, 150, 60, 0.3);
+  }
+  .card-tgwnb {
+    --icon-bg: linear-gradient(145deg, rgba(50, 140, 210, 0.4), rgba(25, 65, 120, 0.6));
+    --icon-glow: rgba(60, 160, 230, 0.3);
+  }
+  .card-biopunks {
+    --icon-bg: linear-gradient(145deg, rgba(140, 50, 200, 0.4), rgba(65, 20, 110, 0.6));
+    --icon-glow: rgba(160, 70, 230, 0.3);
+  }
+  .card-althea {
+    --icon-bg: linear-gradient(145deg, rgba(35, 180, 100, 0.4), rgba(15, 85, 55, 0.6));
+    --icon-glow: rgba(40, 200, 120, 0.3);
+  }
+  .card-outcasts {
+    --icon-bg: linear-gradient(145deg, rgba(200, 45, 45, 0.4), rgba(110, 20, 20, 0.6));
+    --icon-glow: rgba(220, 60, 60, 0.3);
+  }
+  .card-aura {
+    --icon-bg: linear-gradient(145deg, rgba(240, 160, 30, 0.4), rgba(150, 75, 10, 0.6));
+    --icon-glow: rgba(255, 180, 50, 0.3);
+  }
+  .card-angel {
+    --icon-bg: linear-gradient(145deg, rgba(200, 200, 220, 0.4), rgba(100, 100, 130, 0.6));
+    --icon-glow: rgba(220, 220, 240, 0.3);
+  }
+  .card-zion {
+    --icon-bg: linear-gradient(145deg, rgba(65, 80, 220, 0.4), rgba(30, 38, 130, 0.6));
+    --icon-glow: rgba(80, 100, 240, 0.3);
+  }
+  .card-new-genesis {
+    --icon-bg: linear-gradient(145deg, rgba(35, 200, 180, 0.4), rgba(15, 95, 90, 0.6));
+    --icon-glow: rgba(40, 220, 200, 0.3);
+  }
+
+  /* === DETAIL PAGE === */
+  .detail-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-nav {
+    padding: 20px clamp(20px, 4vw, 48px);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    opacity: 0.7;
+  }
+
+  .back-btn:hover {
+    opacity: 1;
+  }
+
+  .back-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .detail-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px 70px;
+  }
+
+  .detail-icon-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.4),
+      0 0 0 0.5px rgba(255, 255, 255, 0.04) inset;
+  }
+
+  .detail-icon-wrap svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .detail-genre {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--detail-color, var(--accent));
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+
+  .detail-title {
+    font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+    color: var(--text-hero);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .detail-tagline {
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 540px;
+  }
+
+  /* Detail body content */
+  .detail-body {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 24px 100px;
+    width: 100%;
+  }
+
+  .detail-block {
+    margin-bottom: 48px;
+  }
+
+  .detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 16px;
+  }
+
+  .detail-copy {
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.76;
+    color: var(--text-secondary);
+    letter-spacing: 0.005em;
+  }
+
+  .detail-separator {
+    width: 32px;
+    height: 1px;
+    background: var(--border-subtle);
+    margin-bottom: 48px;
+  }
+
+  /* === FOOTER === */
+  .site-footer {
+    text-align: center;
+    padding: 48px 24px 36px;
+    border-top: 1px solid var(--border-subtle);
+    margin-top: auto;
+  }
+
+  .footer-contact {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-tertiary);
+    line-height: 1.7;
+  }
+
+  .footer-contact strong {
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .footer-contact a {
+    color: var(--accent);
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .footer-contact a:hover {
+    opacity: 1;
+  }
+
+  .footer-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-top: 16px;
+    opacity: 0.4;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 860px) {
+    .project-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero { padding: 90px 24px 60px; }
+  }
+
+  @media (max-width: 600px) {
+    .project-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+    }
+
+    .hero { padding: 72px 20px 48px; }
+    .hero-desc { font-size: 15px; }
+    .grid-section { padding: 56px 16px 72px; }
+    .project-card { padding: 32px 12px 28px; }
+    .project-icon { width: 64px; height: 64px; border-radius: 16px; }
+    .project-icon svg { width: 32px; height: 32px; }
+    .project-name { font-size: 13px; }
+    .detail-hero { padding: 40px 20px 50px; }
+    .detail-body { padding: 0 20px 72px; }
+    .detail-copy { font-size: 16px; }
+    .detail-icon-wrap { width: 80px; height: 80px; border-radius: 20px; }
+    .detail-icon-wrap svg { width: 40px; height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cosmos">
+  <div class="galaxy-dust"></div>
+  <div class="stars" id="starField"></div>
+</div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="os-badge">Powered by <span>MiracleOS</span></div>
+  <div class="top-bar-center" id="topBarTitle">The Aquarius Construct</div>
+  <div style="width:120px"></div>
+</div>
+
+<!-- ============ HOME ============ -->
+<div class="page active page-enter" id="page-home">
+
+  <section class="hero">
+    <p class="hero-eyebrow">A Shared Story Universe</p>
+    <h1 class="hero-title">The Aquarius<br>Construct</h1>
+    <p class="hero-desc">Nine stories (and expanding) spanning timelines from the 1800s frontier to distant galaxies, connected through a shared world of biotechnology and mysticism, where institutions betray the people they were built to protect and ordinary people discover what they're capable of when everything is taken from them.</p>
+    <p class="hero-mantra">One Universe. Many Worlds. Infinite Stories.</p>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section class="grid-section">
+    <p class="grid-label">Explore the Universe</p>
+
+    <div class="project-grid">
+
+      <!-- Iron Frontier -->
+      <div class="project-card card-iron-frontier" onclick="showPage('iron-frontier')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="10" rx="5.5" ry="3.5" stroke="#d4a44a" stroke-width="1.3" fill="none"/><ellipse cx="18" cy="10" rx="4" ry="2.2" fill="#d4a44a" opacity="0.1"/><path d="M12.5 10 Q10 11 5 14.5 Q4 15.5 5.5 15.5 L30.5 15.5 Q32 15.5 31 14.5 Q26 11 23.5 10" stroke="#d4a44a" stroke-width="1.3" fill="none"/><path d="M5.5 15.5 L30.5 15.5" stroke="#d4a44a" stroke-width="1.3"/><rect x="11" y="16" width="14" height="12" rx="2.5" stroke="#d4a44a" stroke-width="1.3" fill="none"/><rect x="12.5" y="17.5" width="11" height="9" rx="1.5" fill="#d4a44a" opacity="0.07"/><rect x="13.5" y="20" width="3.2" height="2.5" rx="0.7" stroke="#d4a44a" stroke-width="1" fill="none"/><rect x="19.3" y="20" width="3.2" height="2.5" rx="0.7" stroke="#d4a44a" stroke-width="1" fill="none"/><circle cx="15.1" cy="21.2" r="0.7" fill="#d4a44a" opacity="0.45"/><circle cx="20.9" cy="21.2" r="0.7" fill="#d4a44a" opacity="0.45"/><path d="M15.5 25.5 L20.5 25.5" stroke="#d4a44a" stroke-width="1" stroke-linecap="round"/><path d="M17 25.5 L17 27 M19 25.5 L19 27" stroke="#d4a44a" stroke-width="0.7" opacity="0.35"/><path d="M11 23 L8.5 23" stroke="#d4a44a" stroke-width="0.9" stroke-linecap="round" opacity="0.3"/><path d="M25 23 L27.5 23" stroke="#d4a44a" stroke-width="0.9" stroke-linecap="round" opacity="0.3"/><path d="M13 28 L12 32 M23 28 L24 32" stroke="#d4a44a" stroke-width="1" stroke-linecap="round" opacity="0.35"/></svg>
+        </div>
+        <div class="project-name">Iron Frontier</div>
+        <div class="project-genre">Sci-Fi Western</div>
+      </div>
+
+      <!-- The Girl With No Brain -->
+      <div class="project-card card-tgwnb" onclick="showPage('tgwnb')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="16" rx="10" ry="11" stroke="#4aa8e0" stroke-width="1.4" fill="none"/><path d="M18 5 L18 27" stroke="#4aa8e0" stroke-width="0.8" opacity="0.3"/><path d="M10 10 Q14 16 10 22" stroke="#4aa8e0" stroke-width="1" fill="none" opacity="0.5"/><path d="M26 10 Q22 16 26 22" stroke="#4aa8e0" stroke-width="1" fill="none" opacity="0.5"/><path d="M13 8 Q18 14 23 8" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.4"/><path d="M12 14 Q18 19 24 14" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.35"/><path d="M13 20 Q18 24 23 20" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.3"/><circle cx="15" cy="12" r="1" fill="#4aa8e0" opacity="0.35"/><circle cx="21" cy="12" r="1" fill="#4aa8e0" opacity="0.35"/><circle cx="18" cy="17" r="1.2" fill="#4aa8e0" opacity="0.4"/><path d="M18 27 L18 31" stroke="#4aa8e0" stroke-width="1.2"/><path d="M15 29 L21 29" stroke="#4aa8e0" stroke-width="0.8" opacity="0.4"/><circle cx="14" cy="7" r="0.6" fill="#4aa8e0" opacity="0.25"/><circle cx="22" cy="7" r="0.6" fill="#4aa8e0" opacity="0.25"/><circle cx="10" cy="16" r="0.5" fill="#4aa8e0" opacity="0.2"/><circle cx="26" cy="16" r="0.5" fill="#4aa8e0" opacity="0.2"/></svg>
+        </div>
+        <div class="project-name">The Girl With No Brain</div>
+        <div class="project-genre">Coming of Age / Suspense</div>
+      </div>
+
+      <!-- BioPunks -->
+      <div class="project-card card-biopunks" onclick="showPage('biopunks')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><path d="M18 4 L28 18 L18 32 L8 18 Z" stroke="#b050e0" stroke-width="1.5" fill="none"/><path d="M18 8 L25 18 L18 28 L11 18 Z" fill="#b050e0" opacity="0.1"/><path d="M18 4 L18 32" stroke="#b050e0" stroke-width="0.7" opacity="0.3"/><path d="M8 18 L28 18" stroke="#b050e0" stroke-width="0.7" opacity="0.3"/><circle cx="18" cy="18" r="3" stroke="#b050e0" stroke-width="1" fill="none" opacity="0.5"/><circle cx="18" cy="18" r="1.2" fill="#b050e0" opacity="0.45"/><path d="M13 11 L23 25 M23 11 L13 25" stroke="#b050e0" stroke-width="0.5" opacity="0.2"/></svg>
+        </div>
+        <div class="project-name">BioPunks</div>
+        <div class="project-genre">Sci-Fi / Action</div>
+      </div>
+
+      <!-- Legend of Althea -->
+      <div class="project-card card-althea" onclick="showPage('althea')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><path d="M18 30 C10 22, 4 16, 4 11.5 C4 7.5, 7 4, 11 4 C13.5 4, 15.8 5.5, 18 8.5 C20.2 5.5, 22.5 4, 25 4 C29 4, 32 7.5, 32 11.5 C32 16, 26 22, 18 30Z" stroke="#30cc80" stroke-width="1.4" fill="none"/><path d="M18 27 C12 21, 7 16, 7 12.5 C7 9.5, 9 7, 12 7 C14 7, 16 8.5, 18 11 C20 8.5, 22 7, 24 7 C27 7, 29 9.5, 29 12.5 C29 16, 24 21, 18 27Z" fill="#30cc80" opacity="0.12"/><circle cx="18" cy="16" r="2" fill="#30cc80" opacity="0.35"/></svg>
+        </div>
+        <div class="project-name">Legend of Althea</div>
+        <div class="project-genre">Coming of Age / Action</div>
+      </div>
+
+      <!-- Outcasts -->
+      <div class="project-card card-outcasts" onclick="showPage('outcasts')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><path d="M4 14 C4 10, 8 6, 14 6 L16 6 Q18 10 20 6 L22 6 C28 6, 32 10, 32 14 L32 18 C32 20, 30 22, 28 22 L26 20 L24 22 C22 20, 20 22, 18 20 L18 20" stroke="#e04040" stroke-width="1.4" fill="none"/><path d="M4 14 C4 10, 8 6, 14 6 L16 6 Q18 10 20 6 L22 6 C28 6, 32 10, 32 14 L32 18 C32 20, 30 22, 28 22 L26 20 L24 22 C22 20, 20 22, 18 20" fill="#e04040" opacity="0.1"/><ellipse cx="11" cy="15" rx="3.5" ry="3" stroke="#e04040" stroke-width="1.1" fill="none"/><ellipse cx="25" cy="15" rx="3.5" ry="3" stroke="#e04040" stroke-width="1.1" fill="none"/><path d="M18 20 L16 24 L15 28 M18 20 L20 25 L19 30" stroke="#e04040" stroke-width="1" opacity="0.4" stroke-linecap="round"/><path d="M20 8 L22 6" stroke="#e04040" stroke-width="0.8" opacity="0.3"/></svg>
+        </div>
+        <div class="project-name">Outcasts</div>
+        <div class="project-genre">Action Thriller</div>
+      </div>
+
+      <!-- Project Aura -->
+      <div class="project-card card-aura" onclick="showPage('aura')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="5" stroke="#f0a020" stroke-width="1.4" fill="none"/>
+            <circle cx="18" cy="18" r="9.5" stroke="#f0a020" stroke-width="0.9" opacity="0.35" stroke-dasharray="3 3"/>
+            <circle cx="18" cy="18" r="13.5" stroke="#f0a020" stroke-width="0.7" opacity="0.18" stroke-dasharray="2 4"/>
+            <circle cx="18" cy="18" r="2" fill="#f0a020" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="project-name">Project Aura</div>
+        <div class="project-genre">Biopunk Action</div>
+      </div>
+
+      <!-- Angel -->
+      <div class="project-card card-angel" onclick="showPage('angel')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none"><path d="M18 18 Q13 14 7 8 Q4 5 2 3 Q0 2 0 5 Q0 9 3 13 Q6 17 12 19 Q15 20 18 20" stroke="#c8c8e0" stroke-width="1.4" fill="none"/><path d="M18 18 Q13 14 7 8 Q4 5 2 3 Q0 2 0 5 Q0 9 3 13 Q6 17 12 19 Q15 20 18 20" fill="#c8c8e0" opacity="0.1"/><path d="M18 18 Q23 14 29 8 Q32 5 34 3 Q36 2 36 5 Q36 9 33 13 Q30 17 24 19 Q21 20 18 20" stroke="#c8c8e0" stroke-width="1.4" fill="none"/><path d="M18 18 Q23 14 29 8 Q32 5 34 3 Q36 2 36 5 Q36 9 33 13 Q30 17 24 19 Q21 20 18 20" fill="#c8c8e0" opacity="0.1"/><path d="M5 6 Q3 4 3 7 Q4 11 8 15 Q11 18 15 19" stroke="#c8c8e0" stroke-width="0.8" opacity="0.35" fill="none"/><path d="M31 6 Q33 4 33 7 Q32 11 28 15 Q25 18 21 19" stroke="#c8c8e0" stroke-width="0.8" opacity="0.35" fill="none"/><path d="M9 7 Q8 5 7 8 Q8 12 12 16" stroke="#c8c8e0" stroke-width="0.6" opacity="0.25" fill="none"/><path d="M27 7 Q28 5 29 8 Q28 12 24 16" stroke="#c8c8e0" stroke-width="0.6" opacity="0.25" fill="none"/><path d="M18 20 L18 32" stroke="#c8c8e0" stroke-width="1.3" stroke-linecap="round"/><path d="M18 30 L15 32 M18 30 L21 32" stroke="#c8c8e0" stroke-width="1" stroke-linecap="round" opacity="0.5"/></svg>
+        </div>
+        <div class="project-name">Angel</div>
+        <div class="project-genre">Celestial Drama</div>
+      </div>
+
+      <!-- Zion -->
+      <div class="project-card card-zion" onclick="showPage('zion')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="12" stroke="#5060e0" stroke-width="1.4" fill="none"/>
+            <ellipse cx="18" cy="18" rx="12" ry="5" stroke="#5060e0" stroke-width="0.7" opacity="0.25" transform="rotate(30,18,18)"/>
+            <ellipse cx="18" cy="18" rx="12" ry="5" stroke="#5060e0" stroke-width="0.7" opacity="0.25" transform="rotate(-30,18,18)"/>
+            <circle cx="18" cy="18" r="2.5" fill="#5060e0" opacity="0.35"/>
+            <circle cx="11.5" cy="12" r="0.9" fill="#5060e0" opacity="0.25"/>
+            <circle cx="25" cy="22.5" r="0.7" fill="#5060e0" opacity="0.2"/>
+          </svg>
+        </div>
+        <div class="project-name">Zion</div>
+        <div class="project-genre">Space Opera</div>
+      </div>
+
+      <!-- New Genesis -->
+      <div class="project-card card-new-genesis" onclick="showPage('new-genesis')">
+        <div class="project-icon">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 5.5 L21 14 L30 14 L23 20 L25.5 28.5 L18 23 L10.5 28.5 L13 20 L6 14 L15 14 Z" stroke="#28dcc8" stroke-width="1.2" fill="none"/>
+            <path d="M18 10 L20 15.5 L25.5 15.5 L21 19.5 L22.5 24.5 L18 21 L13.5 24.5 L15 19.5 L10.5 15.5 L16 15.5 Z" fill="#28dcc8" opacity="0.12"/>
+            <circle cx="18" cy="17" r="2" fill="#28dcc8" opacity="0.35"/>
+          </svg>
+        </div>
+        <div class="project-name">New Genesis</div>
+        <div class="project-genre">Sci-Fi Comedy</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="site-footer">
+    <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+    <p class="footer-brand">Stone Harbor Entertainment</p>
+  </div>
+</div>
+
+<!-- ============ IRON FRONTIER ============ -->
+<div class="page" id="page-iron-frontier">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(180,120,40,0.4), rgba(90,55,15,0.6)); box-shadow: 0 4px 32px rgba(200,150,60,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="10" rx="5.5" ry="3.5" stroke="#d4a44a" stroke-width="1.3" fill="none"/><ellipse cx="18" cy="10" rx="4" ry="2.2" fill="#d4a44a" opacity="0.1"/><path d="M12.5 10 Q10 11 5 14.5 Q4 15.5 5.5 15.5 L30.5 15.5 Q32 15.5 31 14.5 Q26 11 23.5 10" stroke="#d4a44a" stroke-width="1.3" fill="none"/><path d="M5.5 15.5 L30.5 15.5" stroke="#d4a44a" stroke-width="1.3"/><rect x="11" y="16" width="14" height="12" rx="2.5" stroke="#d4a44a" stroke-width="1.3" fill="none"/><rect x="12.5" y="17.5" width="11" height="9" rx="1.5" fill="#d4a44a" opacity="0.07"/><rect x="13.5" y="20" width="3.2" height="2.5" rx="0.7" stroke="#d4a44a" stroke-width="1" fill="none"/><rect x="19.3" y="20" width="3.2" height="2.5" rx="0.7" stroke="#d4a44a" stroke-width="1" fill="none"/><circle cx="15.1" cy="21.2" r="0.7" fill="#d4a44a" opacity="0.45"/><circle cx="20.9" cy="21.2" r="0.7" fill="#d4a44a" opacity="0.45"/><path d="M15.5 25.5 L20.5 25.5" stroke="#d4a44a" stroke-width="1" stroke-linecap="round"/><path d="M17 25.5 L17 27 M19 25.5 L19 27" stroke="#d4a44a" stroke-width="0.7" opacity="0.35"/><path d="M11 23 L8.5 23" stroke="#d4a44a" stroke-width="0.9" stroke-linecap="round" opacity="0.3"/><path d="M25 23 L27.5 23" stroke="#d4a44a" stroke-width="0.9" stroke-linecap="round" opacity="0.3"/><path d="M13 28 L12 32 M23 28 L24 32" stroke="#d4a44a" stroke-width="1" stroke-linecap="round" opacity="0.35"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #d4a44a;">Sci-Fi Western</div>
+      <h1 class="detail-title">Iron Frontier</h1>
+      <p class="detail-tagline">"What if the age of A.I. began in the wild west?"</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">When legendary bounty hunter Rex Calloway is hired to silence two outlaws terrorizing a corporate empire, he discovers they are the daughter of murdered inventors and the world's first artificial mind, protecting a secret that could reshape the frontier forever.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">Twenty-five years ago, two brilliant inventors were murdered by their business partner, Victor Crane, who built an empire from their stolen blueprints. Their daughter Nora survived, protected by AXIOM, the artificial intelligence her parents created. Now Crane has used their work to build a robot army with no conscience and no off switch. When bounty hunter Rex Calloway discovers the truth behind his contract, he must choose between the payday and the right side of history before Crane deploys an army that will change the meaning of power on the frontier forever.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ THE GIRL WITH NO BRAIN ============ -->
+<div class="page" id="page-tgwnb">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(50,140,210,0.4), rgba(25,65,120,0.6)); box-shadow: 0 4px 32px rgba(60,160,230,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="16" rx="10" ry="11" stroke="#4aa8e0" stroke-width="1.4" fill="none"/><path d="M18 5 L18 27" stroke="#4aa8e0" stroke-width="0.8" opacity="0.3"/><path d="M10 10 Q14 16 10 22" stroke="#4aa8e0" stroke-width="1" fill="none" opacity="0.5"/><path d="M26 10 Q22 16 26 22" stroke="#4aa8e0" stroke-width="1" fill="none" opacity="0.5"/><path d="M13 8 Q18 14 23 8" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.4"/><path d="M12 14 Q18 19 24 14" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.35"/><path d="M13 20 Q18 24 23 20" stroke="#4aa8e0" stroke-width="0.9" fill="none" opacity="0.3"/><circle cx="15" cy="12" r="1" fill="#4aa8e0" opacity="0.35"/><circle cx="21" cy="12" r="1" fill="#4aa8e0" opacity="0.35"/><circle cx="18" cy="17" r="1.2" fill="#4aa8e0" opacity="0.4"/><path d="M18 27 L18 31" stroke="#4aa8e0" stroke-width="1.2"/><path d="M15 29 L21 29" stroke="#4aa8e0" stroke-width="0.8" opacity="0.4"/><circle cx="14" cy="7" r="0.6" fill="#4aa8e0" opacity="0.25"/><circle cx="22" cy="7" r="0.6" fill="#4aa8e0" opacity="0.25"/><circle cx="10" cy="16" r="0.5" fill="#4aa8e0" opacity="0.2"/><circle cx="26" cy="16" r="0.5" fill="#4aa8e0" opacity="0.2"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #4aa8e0;">Coming of Age / Suspense</div>
+      <h1 class="detail-title">The Girl With<br>No Brain</h1>
+      <p class="detail-tagline">"Where does the machine end and the girl begin?"</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">A girl born without a brain stem is given life by an experimental artificial mind. Thirteen years later discovers her entire identity was built by the same AI architecture that once killed to protect the woman who made it.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">Miracle woke up at eight years old with no memory, told she survived a car accident. The truth is stranger: born without a brain stem, she was given consciousness through an experimental artificial brain built by her aunt Vikki, a neuroscientist haunted by the AI she was forced to destroy. When a routine upgrade awakens that same AI inside Miracle's mind, she's forced to confront a question no one can answer for her: if everything she thinks and feels was designed by a machine, is she still real? The line between artificial and human was never as clear as anyone pretended. Now Miracle is the proof.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BIOPUNKS ============ -->
+<div class="page" id="page-biopunks">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(140,50,200,0.4), rgba(65,20,110,0.6)); box-shadow: 0 4px 32px rgba(160,70,230,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><path d="M18 4 L28 18 L18 32 L8 18 Z" stroke="#b050e0" stroke-width="1.5" fill="none"/><path d="M18 8 L25 18 L18 28 L11 18 Z" fill="#b050e0" opacity="0.1"/><path d="M18 4 L18 32" stroke="#b050e0" stroke-width="0.7" opacity="0.3"/><path d="M8 18 L28 18" stroke="#b050e0" stroke-width="0.7" opacity="0.3"/><circle cx="18" cy="18" r="3" stroke="#b050e0" stroke-width="1" fill="none" opacity="0.5"/><circle cx="18" cy="18" r="1.2" fill="#b050e0" opacity="0.45"/><path d="M13 11 L23 25 M23 11 L13 25" stroke="#b050e0" stroke-width="0.5" opacity="0.2"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #b050e0;">Sci-Fi / Action</div>
+      <h1 class="detail-title">BioPunks</h1>
+      <p class="detail-tagline">"Their cure became the disease."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">Ten disabled patients undergo a groundbreaking procedure that restores their mobility through synthetic spinal implants, only to discover their enhancements come with dangerous side effects, and the doctor who saved them has become something far worse than the disease he cured.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">The Restore Program was supposed to be a miracle. Ten patients with severe disabilities received synthetic spinal cores that gave them their bodies back, along with abilities no one anticipated. But when the program's creator survives his own death and returns as a superhuman predator harvesting their power cells, three survivors must outrun a city that fears them, uncover the corporation that lied to them, and decide what it means to be human when the thing keeping you alive is the same thing trying to kill you.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LEGEND OF ALTHEA ============ -->
+<div class="page" id="page-althea">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(35,180,100,0.4), rgba(15,85,55,0.6)); box-shadow: 0 4px 32px rgba(40,200,120,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><path d="M18 30 C10 22, 4 16, 4 11.5 C4 7.5, 7 4, 11 4 C13.5 4, 15.8 5.5, 18 8.5 C20.2 5.5, 22.5 4, 25 4 C29 4, 32 7.5, 32 11.5 C32 16, 26 22, 18 30Z" stroke="#30cc80" stroke-width="1.4" fill="none"/><path d="M18 27 C12 21, 7 16, 7 12.5 C7 9.5, 9 7, 12 7 C14 7, 16 8.5, 18 11 C20 8.5, 22 7, 24 7 C27 7, 29 9.5, 29 12.5 C29 16, 24 21, 18 27Z" fill="#30cc80" opacity="0.12"/><circle cx="18" cy="16" r="2" fill="#30cc80" opacity="0.35"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #30cc80;">Coming of Age / Action</div>
+      <h1 class="detail-title">Legend of Althea</h1>
+      <p class="detail-tagline">"The power to heal everyone... except herself."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">After an artificial heart transplant gives seventeen-year-old Althea Thompson the power to heal, she must master abilities she can barely control to save her terminally ill father while a street gang and a biotech corporation fight over who gets to own her body.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">Althea Thompson is seventeen, has vitiligo on her face in the shape of a heart, and hasn't forgiven herself for the last thing she ever said to her mother. When an artificial heart gives her the power to heal with a touch, green light radiating from her chest, she becomes the most wanted person in Los Angeles. A street gang forces her to heal their wounded. A biotech corporation wants to reverse-engineer her gift. And every time she uses her power, it drains the device keeping her alive. To unlock what she's truly capable of, Althea will have to face the grief she's been carrying since she was eight years old.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OUTCASTS ============ -->
+<div class="page" id="page-outcasts">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(200,45,45,0.4), rgba(110,20,20,0.6)); box-shadow: 0 4px 32px rgba(220,60,60,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><path d="M4 14 C4 10, 8 6, 14 6 L16 6 Q18 10 20 6 L22 6 C28 6, 32 10, 32 14 L32 18 C32 20, 30 22, 28 22 L26 20 L24 22 C22 20, 20 22, 18 20 L18 20" stroke="#e04040" stroke-width="1.4" fill="none"/><path d="M4 14 C4 10, 8 6, 14 6 L16 6 Q18 10 20 6 L22 6 C28 6, 32 10, 32 14 L32 18 C32 20, 30 22, 28 22 L26 20 L24 22 C22 20, 20 22, 18 20" fill="#e04040" opacity="0.1"/><ellipse cx="11" cy="15" rx="3.5" ry="3" stroke="#e04040" stroke-width="1.1" fill="none"/><ellipse cx="25" cy="15" rx="3.5" ry="3" stroke="#e04040" stroke-width="1.1" fill="none"/><path d="M18 20 L16 24 L15 28 M18 20 L20 25 L19 30" stroke="#e04040" stroke-width="1" opacity="0.4" stroke-linecap="round"/><path d="M20 8 L22 6" stroke="#e04040" stroke-width="0.8" opacity="0.3"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #e04040;">Action Thriller</div>
+      <h1 class="detail-title">Outcasts</h1>
+      <p class="detail-tagline">"Forced to save the system that threw him away."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">A super-soldier dismissed from a secret government program for developing asthma fights a gun-running gang armed with the military technology that was supposed to replace him, and discovers both the gang and the technology trace back to the program that threw him away.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">Aaron was the top recruit of the Pinnacle Program, a classified military initiative that biologically augmented orphans into super-soldiers. Then the augmentation gave him asthma, and they told him he was worthless. Five years later, he works a desk job by day and fights crime at night with the Battlehaler, an inhaler-turned-weapon built from the very condition that got him dismissed. When a gang armed with military-grade exoskeletal suits starts tearing through Los Angeles, Aaron traces the technology to a rival program that was denied funding in favor of Pinnacle. Now the system's reject is the only one who can stop the weapon the system created.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PROJECT AURA ============ -->
+<div class="page" id="page-aura">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(240,160,30,0.4), rgba(150,75,10,0.6)); box-shadow: 0 4px 32px rgba(255,180,50,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="5" stroke="#f0a020" stroke-width="1.4" fill="none"/><circle cx="18" cy="18" r="9.5" stroke="#f0a020" stroke-width="0.9" opacity="0.35" stroke-dasharray="3 3"/><circle cx="18" cy="18" r="13.5" stroke="#f0a020" stroke-width="0.7" opacity="0.18" stroke-dasharray="2 4"/><circle cx="18" cy="18" r="2" fill="#f0a020" opacity="0.4"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #f0a020;">Biopunk Action</div>
+      <h1 class="detail-title">Project Aura</h1>
+      <p class="detail-tagline">"The body has always been a weapon. Now it has a trigger."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">When a rogue neuroscientist releases underground biotech that allows ordinary people to weaponize their body's bioelectric energy, a fractured Los Angeles becomes the proving ground for a power that was never meant to leave the lab.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">A man who lost everything, his family, his business, his dignity, agrees to an underground experiment because the alternative is dying in an alley. He survives. He's the first. But the scientist who saved him didn't just give him power. He threaded a neural leash into the implant, turning him into a remote-controlled weapon aimed at the corporation that buried his research. Trapped inside his own body, forced to destroy while his mind screams, the man discovers that the power growing inside him doesn't run on pain. It runs on emotional truth. And the breakthrough that sets him free will be more devastating than anything the scientist or the corporation ever imagined.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ANGEL ============ -->
+<div class="page" id="page-angel">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(200,200,220,0.4), rgba(100,100,130,0.6)); box-shadow: 0 4px 32px rgba(220,220,240,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><path d="M18 18 Q13 14 7 8 Q4 5 2 3 Q0 2 0 5 Q0 9 3 13 Q6 17 12 19 Q15 20 18 20" stroke="#c8c8e0" stroke-width="1.4" fill="none"/><path d="M18 18 Q13 14 7 8 Q4 5 2 3 Q0 2 0 5 Q0 9 3 13 Q6 17 12 19 Q15 20 18 20" fill="#c8c8e0" opacity="0.1"/><path d="M18 18 Q23 14 29 8 Q32 5 34 3 Q36 2 36 5 Q36 9 33 13 Q30 17 24 19 Q21 20 18 20" stroke="#c8c8e0" stroke-width="1.4" fill="none"/><path d="M18 18 Q23 14 29 8 Q32 5 34 3 Q36 2 36 5 Q36 9 33 13 Q30 17 24 19 Q21 20 18 20" fill="#c8c8e0" opacity="0.1"/><path d="M5 6 Q3 4 3 7 Q4 11 8 15 Q11 18 15 19" stroke="#c8c8e0" stroke-width="0.8" opacity="0.35" fill="none"/><path d="M31 6 Q33 4 33 7 Q32 11 28 15 Q25 18 21 19" stroke="#c8c8e0" stroke-width="0.8" opacity="0.35" fill="none"/><path d="M9 7 Q8 5 7 8 Q8 12 12 16" stroke="#c8c8e0" stroke-width="0.6" opacity="0.25" fill="none"/><path d="M27 7 Q28 5 29 8 Q28 12 24 16" stroke="#c8c8e0" stroke-width="0.6" opacity="0.25" fill="none"/><path d="M18 20 L18 32" stroke="#c8c8e0" stroke-width="1.3" stroke-linecap="round"/><path d="M18 30 L15 32 M18 30 L21 32" stroke="#c8c8e0" stroke-width="1" stroke-linecap="round" opacity="0.5"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #c8c8e0;">Celestial Drama</div>
+      <h1 class="detail-title">Angel</h1>
+      <p class="detail-tagline">"He was not meant to exist. Now the stability of the world rests on his shoulders."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">The half-human son of the Angel of Death inherits a power he never asked for, the ability to sense when someone's time is up, and is hunted by the celestial order that killed his parents, forced to choose between inheriting the mantle of Death or ceasing to exist.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">The Angel of Death abandoned his divine role when he fell in love with a mortal woman who was scheduled to die. They had a child, an act of defiance against the celestial order. The other angels tracked them down. They killed the mother to correct the timeline anomalies her continued existence created. When they discovered the son, the father sacrificed himself so the boy could live. Years later, the son grows up unaware of what he is until an involuntary ability surfaces: he can sense when someone's time is up. The day he witnesses a soul collection and the collecting angel sees him back, everything changes. Now hunted by an order that views him as a structural error in reality itself, he faces an impossible ultimatum: inherit the mantle of Death, becoming the very thing that killed his mother, or refuse and let both himself and the natural order collapse.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ZION ============ -->
+<div class="page" id="page-zion">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(65,80,220,0.4), rgba(30,38,130,0.6)); box-shadow: 0 4px 32px rgba(80,100,240,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="12" stroke="#5060e0" stroke-width="1.4" fill="none"/><ellipse cx="18" cy="18" rx="12" ry="5" stroke="#5060e0" stroke-width="0.7" opacity="0.25" transform="rotate(30,18,18)"/><ellipse cx="18" cy="18" rx="12" ry="5" stroke="#5060e0" stroke-width="0.7" opacity="0.25" transform="rotate(-30,18,18)"/><circle cx="18" cy="18" r="2.5" fill="#5060e0" opacity="0.35"/><circle cx="11.5" cy="12" r="0.9" fill="#5060e0" opacity="0.25"/><circle cx="25" cy="22.5" r="0.7" fill="#5060e0" opacity="0.2"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #5060e0;">Space Opera</div>
+      <h1 class="detail-title">Zion</h1>
+      <p class="detail-tagline">"The lone survivor of an alien genocide discovers she's not alone."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">The sole human survivor of an alien massacre grows up inside the enslaved alien resistance, and years later discovers a hidden message proving other humans survived, leading her toward a brother she never knew and an alliance that could change the galaxy.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">When a fleet of 200 humans fell through a black hole into a distant galaxy, the alien empire that found them made a calculation: these people couldn't be enslaved like the others. So they were eliminated. Children escaped in pods. One girl was found by an alien woman who killed her own husband to protect the secret, then raised the child inside an underground resistance. Years later, the girl, now a bounty hunter, finds her father's pendant in a pirate's possession and traces it to the wreckage of the fleet. Inside: a message. Other humans are alive. Her brother is leading them. And she carries the one thing the survivors don't have: a connection to the resistance that's been fighting the empire from the inside all along.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NEW GENESIS ============ -->
+<div class="page" id="page-new-genesis">
+  <div class="detail-page">
+    <div class="detail-nav">
+      <button class="back-btn" onclick="showPage('home')">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        The Aquarius Construct
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon-wrap" style="background: linear-gradient(145deg, rgba(35,200,180,0.4), rgba(15,95,90,0.6)); box-shadow: 0 4px 32px rgba(40,220,200,0.15);">
+        <svg viewBox="0 0 36 36" fill="none"><path d="M18 5.5 L21 14 L30 14 L23 20 L25.5 28.5 L18 23 L10.5 28.5 L13 20 L6 14 L15 14 Z" stroke="#28dcc8" stroke-width="1.2" fill="none"/><path d="M18 10 L20 15.5 L25.5 15.5 L21 19.5 L22.5 24.5 L18 21 L13.5 24.5 L15 19.5 L10.5 15.5 L16 15.5 Z" fill="#28dcc8" opacity="0.12"/><circle cx="18" cy="17" r="2" fill="#28dcc8" opacity="0.35"/></svg>
+      </div>
+      <div class="detail-genre" style="--detail-color: #28dcc8;">Sci-Fi Comedy</div>
+      <h1 class="detail-title">New Genesis</h1>
+      <p class="detail-tagline">"Two failures. One colony. Zero backup plans."</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-block">
+        <div class="detail-label">Logline</div>
+        <p class="detail-copy">When an entire generation of elite Seekers vanishes, a colony's two lowest-ranked failures become its last hope, and discover the crystals powering their survival belong to someone else.</p>
+      </div>
+      <div class="detail-separator"></div>
+      <div class="detail-block">
+        <div class="detail-label">Premise</div>
+        <p class="detail-copy">Two hundred people launched toward Mars in 2019. A black hole sent them somewhere else entirely. Twenty years later, the colony they built on an alien world runs on Omnicrystals, glowing energy sources harvested by an elite squad called the Seekers. When every Seeker vanishes on a routine mission, the colony turns to its two biggest embarrassments: a tech repair worker who failed the physical exam and a bartender who failed the written one. What starts as a desperate rescue mission becomes something far more uncomfortable when they discover the crystals aren't just energy. They're a life source, and another civilization is dying because the colony keeps taking them.</p>
+      </div>
+    </div>
+    <div class="site-footer">
+      <p class="footer-contact">To learn more about the Construct, contact <strong>Royce Adkins</strong><br><a href="mailto:royce@stoneharborentertainment.com">royce@stoneharborentertainment.com</a></p>
+      <p class="footer-brand">Stone Harbor Entertainment</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Star field with depth layers
+  (function() {
+    const field = document.getElementById('starField');
+
+    // Dim background stars
+    for (let i = 0; i < 100; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 1.2 + 0.2;
+      Object.assign(s.style, {
+        width: size + 'px', height: size + 'px',
+        left: Math.random() * 100 + '%',
+        top: Math.random() * 100 + '%',
+        opacity: Math.random() * 0.3 + 0.04,
+        animation: `twinkle ${Math.random() * 6 + 4}s ease-in-out ${Math.random() * 6}s infinite alternate`
+      });
+      field.appendChild(s);
+    }
+
+    // Brighter accent stars — fewer, larger, with glow
+    for (let i = 0; i < 15; i++) {
+      const s = document.createElement('div');
+      s.className = 'star-bright';
+      const size = Math.random() * 3 + 2;
+      Object.assign(s.style, {
+        width: size + 'px', height: size + 'px',
+        left: Math.random() * 100 + '%',
+        top: Math.random() * 100 + '%',
+        opacity: Math.random() * 0.25 + 0.08,
+        animation: `twinkleBright ${Math.random() * 7 + 5}s ease-in-out ${Math.random() * 5}s infinite alternate`
+      });
+      field.appendChild(s);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes twinkle{from{opacity:0.04}to{opacity:0.35}}
+      @keyframes twinkleBright{from{opacity:0.06}to{opacity:0.3}}
+    `;
+    document.head.appendChild(style);
+  })();
+
+  // Navigation
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active', 'page-enter'));
+    const target = document.getElementById('page-' + id);
+    if (!target) return;
+    target.classList.add('active');
+    void target.offsetWidth;
+    target.classList.add('page-enter');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const bar = document.getElementById('topBarTitle');
+    if (id === 'home') {
+      bar.textContent = 'The Aquarius Construct';
+    } else {
+      const h = target.querySelector('.detail-title');
+      if (h) bar.textContent = h.textContent.replace(/\n/g, ' ');
+    }
+  }
+</script>
+</body>
+</html>
